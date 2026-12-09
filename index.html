@@ -1,1 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automatic Parking Gate | ECGR 2161</title>
 
+<style>
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f7fa;
+  color: #203047;
+  line-height: 1.7;
+}
+header {
+  background: linear-gradient(135deg, #09213e, #126f80);
+  color: white;
+  padding: 70px 20px;
+  text-align: center;
+}
+header h1 { font-size: 42px; margin: 0; }
+header p { font-size: 18px; }
+nav {
+  background: #102d49;
+  padding: 15px;
+  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+nav a {
+  color: white;
+  margin: 0 12px;
+  text-decoration: none;
+  font-weight: bold;
+  display: inline-block;
+}
+nav a:hover { color: #64e1d5; }
+main { max-width: 1050px; margin: auto; padding: 25px; }
+section {
+  background: white;
+  padding: 30px;
+  margin: 25px 0;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #00000012;
+}
+h2 { color: #086b80; border-bottom: 2px solid #cce5e9; }
+h3 { color: #174a68; }
+table { width: 100%; border-collapse: collapse; }
+th, td {
+  border: 1px solid #d2dde5;
+  padding: 12px;
+  text-align: left;
+}
+th { background: #dceef1; }
+pre {
+  background: #112438;
+  color: #e6f5ff;
+  padding: 18px;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 13px;
+}
+.diagram {
+  background: #eaf4f6;
+  border: 2px dashed #80b7c3;
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  overflow-x: auto;
+}
+.note {
+  background: #eaf4f6;
+  border-left: 4px solid #0a8495;
+  padding: 15px;
+  margin: 15px 0;
+}
+footer {
+  background: #102d49;
+  color: white;
+  text-align: center;
+  padding: 25px;
+}
+@media(max-width: 600px) {
+  header h1 { font-size: 30px; }
+  nav a { margin: 5px; font-size: 13px; }
+  section { padding: 18px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Automatic Parking Gate</h1>
+  <p>ECGR 2161 - Basic Mechatronics I</p>
+  <p>UNC Charlotte | Fall 2026</p>
+  <p>Arduino-Based Vehicle Detection and Gate Control</p>
+</header>
+
+<nav>
+  <a href="#home">Home</a>
+  <a href="#proposal">Proposal</a>
+  <a href="#checkin1">Check-In 1</a>
+  <a href="#checkin2">Check-In 2</a>
+  <a href="#design">Design</a>
+  <a href="#code">Arduino Code</a>
+  <a href="#testing">Testing</a>
+  <a href="#conclusion">Conclusion</a>
+</nav>
+
+<main>
+
+<section id="home">
+  <h2>Project Overview</h2>
+  <p>
+    The Automatic Parking Gate is a mechatronics project
+    designed to demonstrate how a sensor, microcontroller,
+    and actuator can work together to automate a parking
+    entrance.
+  </p>
+  <p>
+    The system uses an HC-SR04 ultrasonic sensor to
+    detect an approaching vehicle. An Arduino Uno
+    processes the sensor readings and controls an SG90
+    servo motor connected to a model barrier arm.
+  </p>
+  <p>
+    When an object is detected within the selected
+    distance threshold, the gate opens. After the
+    object is no longer detected for a specified time,
+    the gate closes.
+  </p>
+  <div class="note">
+    <strong>Project Goal:</strong>
+    Build a working classroom-scale prototype that
+    demonstrates automatic sensing and motor control.
+  </div>
+</section>
+
+<section id="proposal">
+  <h2>Project Proposal</h2>
+
+  <h3>Motivation</h3>
+  <p>
+    Automatic parking gates are used to control vehicle
+    access in parking garages, campuses, and other
+    facilities. This project applies concepts from
+    basic mechatronics to a familiar real-world system.
+  </p>
+
+  <h3>Minimum Viable Project</h3>
+  <ul>
+    <li>Detect an approaching object with a sensor.</li>
+    <li>Process the sensor input using an Arduino Uno.</li>
+    <li>Raise a barrier arm using a servo motor.</li>
+    <li>Lower the barrier after the object leaves.</li>
+    <li>Demonstrate repeatable automatic operation.</li>
+  </ul>
+
+  <h3>Stretch Goals</h3>
+  <ul>
+    <li>Add LED indicators for gate status.</li>
+    <li>Improve detection reliability through filtering.</li>
+    <li>Refine the mechanical barrier structure.</li>
+  </ul>
+
+  <h3>Required Components</h3>
+  <table>
+    <tr><th>Component</th><th>Purpose</th></tr>
+    <tr><td>Arduino Uno</td><td>System controller</td></tr>
+    <tr><td>HC-SR04</td><td>Ultrasonic distance sensing</td></tr>
+    <tr><td>SG90 Servo</td><td>Barrier arm movement</td></tr>
+    <tr><td>Breadboard</td><td>Circuit connections</td></tr>
+    <tr><td>Jumper Wires</td><td>Electrical connections</td></tr>
+    <tr><td>External 5V Supply</td><td>Servo power</td></tr>
+    <tr><td>Barrier Arm and Base</td><td>Mechanical structure</td></tr>
+  </table>
+</section>
+
+<section id="checkin1">
+  <h2>Project Check-In 1</h2>
+
+  <h3>Initial Progress</h3>
+  <p>
+    The initial stage focused on choosing the project
+    components, researching similar parking gate
+    systems, and developing a preliminary design.
+  </p>
+  <p>
+    The Arduino Uno, ultrasonic sensor, and servo motor
+    were identified as the main electronic components.
+    The basic control sequence was also planned.
+  </p>
+
+  <h3>Research</h3>
+  <p>
+    Similar automatic gate projects use distance
+    sensors or other vehicle-detection devices to
+    trigger a motorized barrier. The proposed system
+    uses an ultrasonic sensor and a servo motor
+    because they are suitable for a small prototype.
+  </p>
+
+  <h3>Challenges Identified</h3>
+  <ul>
+    <li>Sensor readings may fluctuate.</li>
+    <li>The servo requires a stable power supply.</li>
+    <li>The barrier must be lightweight and aligned.</li>
+    <li>The control algorithm needs a closing delay.</li>
+  </ul>
+</section>
+
+<section id="checkin2">
+  <h2>Project Check-In 2</h2>
+
+  <h3>Design Development</h3>
+  <p>
+    The second stage focused on developing the
+    circuit layout, refining the control algorithm,
+    and planning the mechanical gate assembly.
+  </p>
+
+  <p>
+    The planned system uses a detection threshold
+    of 15 cm. When an object is detected, the servo
+    moves the gate to the open position.
+  </p>
+
+  <p>
+    A three-second delay is included after the object
+    is no longer detected to prevent the gate from
+    closing immediately.
+  </p>
+
+  <h3>Project Direction</h3>
+  <p>
+    The original automatic parking gate concept
+    remains the primary goal. Additional features
+    such as status LEDs are optional improvements.
+  </p>
+
+  <h3>Remaining Tasks</h3>
+  <ul>
+    <li>Complete the physical gate assembly.</li>
+    <li>Verify the electrical connections.</li>
+    <li>Test sensor detection distances.</li>
+    <li>Check opening and closing movement.</li>
+    <li>Document the final demonstration.</li>
+  </ul>
+</section>
+
+<section id="design">
+  <h2>System Design</h2>
+
+  <h3>System Block Diagram</h3>
+  <div class="diagram">
+    <svg width="650" height="160"
+         viewBox="0 0 650 160"
+         style="max-width:100%">
+      <rect x="10" y="45" width="170" height="70"
+            rx="10" fill="#176b83"/>
+      <rect x="240" y="45" width="170" height="70"
+            rx="10" fill="#176b83"/>
+      <rect x="470" y="45" width="170" height="70"
+            rx="10" fill="#176b83"/>
+      <g fill="white" font-size="16"
+         text-anchor="middle">
+        <text x="95" y="72">HC-SR04</text>
+        <text x="95" y="95">Sensor</text>
+        <text x="325" y="72">Arduino</text>
+        <text x="325" y="95">Uno</text>
+        <text x="555" y="72">SG90 Servo</text>
+        <text x="555" y="95">Gate Arm</text>
+      </g>
+      <g stroke="#174a68" stroke-width="4"
+         fill="none">
+        <path d="M180 80 H235"/>
+        <path d="M410 80 H465"/>
+      </g>
+      <g fill="#174a68">
+        <path d="M235 80 l-12 -8 v16 z"/>
+        <path d="M465 80 l-12 -8 v16 z"/>
+      </g>
+    </svg>
+  </div>
+
+  <h3>Arduino Wiring Connections</h3>
+  <table>
+    <tr><th>Component Pin</th><th>Connection</th></tr>
+    <tr><td>HC-SR04 VCC</td><td>Arduino 5V</td></tr>
+    <tr><td>HC-SR04 GND</td><td>Arduino GND</td></tr>
+    <tr><td>HC-SR04 TRIG</td><td>Arduino D7</td></tr>
+    <tr><td>HC-SR04 ECHO</td><td>Arduino D6</td></tr>
+    <tr><td>SG90 Signal</td><td>Arduino D9</td></tr>
+    <tr><td>SG90 Power</td><td>External regulated 5V</td></tr>
+    <tr><td>SG90 Ground</td><td>External supply GND</td></tr>
+    <tr><td>Common Ground</td><td>Arduino GND to supply GND</td></tr>
+  </table>
+
+  <div class="note">
+    The servo should use a suitable regulated 5V
+    power supply. The Arduino and external supply
+    must share a common ground. Do not connect
+    an unregulated 9V battery directly to the servo.
+  </div>
+
+  <h3>Control Algorithm</h3>
+  <ol>
+    <li>Initialize the ultrasonic sensor and servo.</li>
+    <li>Measure the distance to the nearest object.</li>
+    <li>Open the gate when distance is 15 cm or less.</li>
+    <li>Keep the gate open while an object is detected.</li>
+    <li>Wait three seconds after detection stops.</li>
+    <li>Close the gate and continue monitoring.</li>
+  </ol>
+</section>
+
+<section id="code">
+  <h2>Arduino Programming</h2>
+  <p>
+    The following Arduino sketch uses the Servo
+    library to control the gate based on ultrasonic
+    distance measurements.
+  </p>
+
+  <pre><code id="arduino-code"></code></pre>
+  <button onclick="copyCode()"
+    style="background:#086b80;color:white;
+    border:0;padding:12px 20px;border-radius:6px;
+    cursor:pointer">
+    Copy Arduino Code
+  </button>
+</section>
+
+<section id="testing">
+  <h2>Testing and Evaluation</h2>
+
+  <p>
+    The following tests provide a plan for evaluating
+    the prototype. Actual measurements and results
+    should be recorded during physical testing.
+  </p>
+
+  <table>
+    <tr>
+      <th>Test</th><th>Expected Behavior</th>
+      <th>Actual Result</th>
+    </tr>
+    <tr>
+      <td>Object within 15 cm</td>
+      <td>Gate opens</td>
+      <td>To be recorded</td>
+    </tr>
+    <tr>
+      <td>Object remains nearby</td>
+      <td>Gate stays open</td>
+      <td>To be recorded</td>
+    </tr>
+    <tr>
+      <td>Object moves away</td>
+      <td>Gate closes after 3 seconds</td>
+      <td>To be recorded</td>
+    </tr>
+    <tr>
+      <td>Repeated detections</td>
+      <td>Consistent operation</td>
+      <td>To be recorded</td>
+    </tr>
+  </table>
+
+  <h3>Potential Improvements</h3>
+  <ul>
+    <li>Filter noisy ultrasonic measurements.</li>
+    <li>Add LEDs showing open and closed states.</li>
+    <li>Improve the mechanical mounting structure.</li>
+    <li>Add a second sensor for safer operation.</li>
+  </ul>
+
+  <div class="note">
+    This project is a classroom-scale demonstration.
+    A real parking barrier would require additional
+    safety sensing and protective controls.
+  </div>
+</section>
+
+<section id="conclusion">
+  <h2>Conclusion and Reflection</h2>
+  <p>
+    The Automatic Parking Gate project demonstrates
+    how sensors, microcontrollers, and actuators
+    can be combined to automate a mechanical system.
+  </p>
+  <p>
+    The design process involves component selection,
+    circuit planning, programming, mechanical
+    integration, and system testing.
+  </p>
+  <p>
+    The project provides an opportunity to apply
+    basic mechatronics concepts to a practical
+    automated access-control application.
+  </p>
+</section>
+
+</main>
+
+<footer>
+  <p>Automatic Parking Gate | ECGR 2161</p>
+  <p>UNC Charlotte | Fall 2026</p>
+</footer>
+
+<script>
+const arduinoCode = `#include <Servo.h>
+
+Servo gateServo;
+
+const int trigPin = 7;
+const int echoPin = 6;
+const int servoPin = 9;
+
+const int closedAngle = 0;
+const int openAngle = 90;
+const float thresholdCm = 15.0;
+const unsigned long closeDelay = 3000;
+
+unsigned long lastDetected = 0;
+bool gateOpen = false;
+
+float measureDistance() {
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  unsigned long duration =
+    pulseIn(echoPin, HIGH, 30000);
+
+  if (duration == 0) {
+    return -1;
+  }
+
+  return duration * 0.0343 / 2.0;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+
+  gateServo.attach(servoPin);
+  gateServo.write(closedAngle);
+}
+
+void loop() {
+  float distance = measureDistance();
+
+  bool detected =
+    distance > 0 &&
+    distance <= thresholdCm;
+
+  if (detected) {
+    lastDetected = millis();
+
+    if (!gateOpen) {
+      gateServo.write(openAngle);
+      gateOpen = true;
+    }
+  }
+
+  if (gateOpen && !detected &&
+      millis() - lastDetected >= closeDelay) {
+    gateServo.write(closedAngle);
+    gateOpen = false;
+  }
+
+  Serial.print("Distance: ");
+  Serial.println(distance);
+
+  delay(100);
+}`;
+
+document.getElementById("arduino-code").textContent =
+  arduinoCode;
+
+function copyCode() {
+  navigator.clipboard.writeText(arduinoCode)
+    .then(() => alert("Arduino code copied!"))
+    .catch(() => alert("Please select and copy the code."));
+}
+</script>
+
+</body>
+</html>
